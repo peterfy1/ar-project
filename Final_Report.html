@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebAR Final Project Report - HUM0007</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Cairo", -apple-system, BlinkMacSystemFont, "Segoe UI", "Geeza Pro", Roboto, Arial, sans-serif;
+      color: #1f2937;
+      background: #e5e7eb;
+      margin: 0;
+      padding: 76px 16px 40px;
+      line-height: 1.6;
+    }
+    .toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 24px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+    .toolbar-inner {
+      max-width: 840px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .toolbar-info {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .toolbar-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover {
+      opacity: 0.9;
+    }
+    .btn-primary {
+      background: #14b8a6;
+      color: #042f2e;
+    }
+    .btn-secondary {
+      background: #334155;
+      color: #f8fafc;
+    }
+    .page {
+      max-width: 840px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 40px 48px;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    }
+    header {
+      border-bottom: 3px solid #0f766e;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    .uni {
+      font-size: 12px;
+      color: #4b5563;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    h1 {
+      font-size: 23px;
+      margin: 6px 0 4px;
+      color: #0f172a;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #0f766e;
+      font-weight: 600;
+    }
+    h2 {
+      font-size: 16px;
+      color: #0f766e;
+      border-left: 4px solid #0f766e;
+      padding-left: 10px;
+      margin: 24px 0 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 9px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f0fdfa;
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .box {
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 14px 16px;
+      background: #f9fafb;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+    [contenteditable="true"] {
+      outline: none;
+      border-radius: 4px;
+      transition: background 0.15s, box-shadow 0.15s;
+      min-width: 60px;
+    }
+    [contenteditable="true"]:hover {
+      background: #fefce8;
+    }
+    [contenteditable="true"]:focus {
+      background: #fef9c3;
+      box-shadow: 0 0 0 2px #0f766e;
+    }
+    [contenteditable="true"]:empty::before {
+      content: attr(data-placeholder);
+      color: #9ca3af;
+      font-style: italic;
+    }
+    .screenshot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .screenshot-card {
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 10px;
+      background: #fafafa;
+      text-align: center;
+    }
+    .screenshot-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    .drop-zone {
+      border: 2px dashed #9ca3af;
+      border-radius: 6px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #6b7280;
+      font-size: 13px;
+      padding: 12px;
+      cursor: pointer;
+      position: relative;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: #0f766e;
+      background: #f0fdfa;
+    }
+    .drop-zone img {
+      max-width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+    .img-actions {
+      margin-top: 8px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-small {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      cursor: pointer;
+      color: #374151;
+    }
+    .btn-small:hover {
+      background: #f3f4f6;
+    }
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .page {
+        box-shadow: none;
+        padding: 12px 20px;
+        max-width: 100%;
+      }
+      [contenteditable="true"]:hover,
+      [contenteditable="true"]:focus {
+        background: transparent;
+        box-shadow: none;
+      }
+      .drop-zone {
+        border: 1px solid #e5e7eb;
+        min-height: 180px;
+      }
+      .screenshot-card {
+        break-inside: avoid;
+      }
+      table, .box {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div class="toolbar-inner">
+      <div class="toolbar-info">
+        <strong>Interactive Report:</strong> Click any text to edit &bull; Click boxes to upload screenshots &bull; Auto-saves locally
+      </div>
+      <div class="toolbar-actions">
+        <button class="btn btn-secondary" onclick="resetForm()">Reset</button>
+        <button class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page">
+    <header>
+      <div class="uni">
+        Helwan National University &bull; Faculty of Arts &amp; Applied Arts &bull; Information Technology Basics (HUM0007)
+      </div>
+      <h1>WebAR Final Project Report: Chair Placement in a Real Room</h1>
+      <div class="subtitle">Marker-Based WebAR (A-Frame + AR.js + GitHub Pages)</div>
+    </header>
+
+    <div class="box">
+      <strong>Published HTTPS Project Link:</strong>
+      <span id="field-link" contenteditable="true" data-placeholder="https://peterfy1.github.io/your-repo-name/">https://peterfy1.github.io/</span>
+    </div>
+
+    <h2>1. Team Members &amp; Roles</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 34%;">Role</th>
+          <th style="width: 44%;">Student Name (Arabic)</th>
+          <th style="width: 22%;">Student ID</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1. Custom Marker Lead</td>
+          <td id="r1-name" contenteditable="true" dir="auto" data-placeholder="اكتب الاسم الكامل بالعربية"></td>
+          <td id="r1-id" contenteditable="true" data-placeholder="Student ID"></td>
+        </tr>
+        <tr>
+          <td>2. 3D Model Lead</td>
+          <td id="r2-name" contenteditable="true" dir="auto" data-placeholder="اكتب الاسم الكامل بالعربية"></td>
+          <td id="r2-id" contenteditable="true" data-placeholder="Student ID"></td>
+        </tr>
+        <tr>
+          <td>3. Mobile Testing Lead</td>
+          <td id="r3-name" contenteditable="true" dir="auto" data-placeholder="اكتب الاسم الكامل بالعربية"></td>
+          <td id="r3-id" contenteditable="true" data-placeholder="Student ID"></td>
+        </tr>
+        <tr>
+          <td>4. Integration &amp; Publishing Lead</td>
+          <td id="r4-name" contenteditable="true" dir="auto" data-placeholder="اكتب الاسم الكامل بالعربية"></td>
+          <td id="r4-id" contenteditable="true" data-placeholder="Student ID"></td>
+        </tr>
+        <tr>
+          <td>5. Scale &amp; Placement Lead</td>
+          <td id="r5-name" contenteditable="true" dir="auto" data-placeholder="اكتب الاسم الكامل بالعربية"></td>
+          <td id="r5-id" contenteditable="true" data-placeholder="Student ID"></td>
+        </tr>
+        <tr>
+          <td>6. Documentation &amp; Print Lead</td>
+          <td id="r6-name" contenteditable="true" dir="auto" data-placeholder="اكتب الاسم الكامل بالعربية"></td>
+          <td id="r6-id" contenteditable="true" data-placeholder="Student ID"></td>
+        </tr>
+        <tr>
+          <td>7. Scale Verification Lead (Optional)</td>
+          <td id="r7-name" contenteditable="true" dir="auto" data-placeholder="اكتب الاسم الكامل (أو N/A)"></td>
+          <td id="r7-id" contenteditable="true" data-placeholder="Student ID / N/A"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2. 3D Model &amp; Scale Calibration</h2>
+    <table>
+      <tbody>
+        <tr>
+          <th style="width: 35%;">Chair Dimensions in 3ds Max</th>
+          <td id="m-dims" contenteditable="true" data-placeholder="Width: __ cm × Depth: __ cm × Height: __ cm"></td>
+        </tr>
+        <tr>
+          <th>Physical Reference on Floor</th>
+          <td id="m-ref" contenteditable="true" data-placeholder="Marked __ cm × __ cm rectangle with masking tape"></td>
+        </tr>
+        <tr>
+          <th>Observed vs. Target Size</th>
+          <td id="m-obs" contenteditable="true" data-placeholder="Observed: __ cm at scale 1 1 1 → Target: __ cm"></td>
+        </tr>
+        <tr>
+          <th>Final Calibrated Scale in Code C</th>
+          <td id="m-scale" contenteditable="true" data-placeholder='scale="1 1 1"'></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. Mobile Testing Details</h2>
+    <table>
+      <tbody>
+        <tr>
+          <th style="width: 35%;">Phone Make &amp; Model</th>
+          <td id="t-phone" contenteditable="true" data-placeholder="e.g., iPhone 15 / Samsung Galaxy A54"></td>
+        </tr>
+        <tr>
+          <th>Browser Used</th>
+          <td id="t-browser" contenteditable="true" data-placeholder="e.g., Safari / Google Chrome"></td>
+        </tr>
+        <tr>
+          <th>Issues Found &amp; Fixes</th>
+          <td id="t-issues" contenteditable="true" data-placeholder="e.g., Cleared cache with ?v=2; ensured full black border was visible"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. Room Placement Comparison (Location 1 vs. Location 2)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 34%;">Criteria</th>
+          <th style="width: 33%;">Location 1: <span id="l1-title" contenteditable="true" data-placeholder="[e.g., Next to Window]"></span></th>
+          <th style="width: 33%;">Location 2: <span id="l2-title" contenteditable="true" data-placeholder="[e.g., Near Doorway]"></span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Full Chair Footprint Fits?</td>
+          <td id="l1-fit" contenteditable="true" data-placeholder="Yes / No"></td>
+          <td id="l2-fit" contenteditable="true" data-placeholder="Yes / No"></td>
+        </tr>
+        <tr>
+          <td>Narrowest Remaining Gap</td>
+          <td id="l1-gap" contenteditable="true" data-placeholder="__ cm (to wall/furniture)"></td>
+          <td id="l2-gap" contenteditable="true" data-placeholder="__ cm (to wall/furniture)"></td>
+        </tr>
+        <tr>
+          <td>Remaining Walking Space (Optional)</td>
+          <td id="l1-walk" contenteditable="true" data-placeholder="__ cm"></td>
+          <td id="l2-walk" contenteditable="true" data-placeholder="__ cm"></td>
+        </tr>
+        <tr>
+          <td>Door Swing &amp; Walking Route Clear?</td>
+          <td id="l1-clear" contenteditable="true" data-placeholder="Yes / No"></td>
+          <td id="l2-clear" contenteditable="true" data-placeholder="Yes / No"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="screenshot-grid">
+      <div class="screenshot-card">
+        <div class="screenshot-title">Location 1 Screenshot</div>
+        <div class="drop-zone" id="dz-1" onclick="triggerUpload(1)">
+          <span class="no-print">Click or drag &amp; drop image here</span>
+        </div>
+        <input type="file" id="file-1" accept="image/*" style="display:none" onchange="handleFile(1, this.files[0])" />
+        <div class="img-actions no-print">
+          <button class="btn-small" onclick="triggerUpload(1)">Upload / Change</button>
+          <button class="btn-small" onclick="clearImage(1)">Remove</button>
+        </div>
+      </div>
+
+      <div class="screenshot-card">
+        <div class="screenshot-title">Location 2 Screenshot</div>
+        <div class="drop-zone" id="dz-2" onclick="triggerUpload(2)">
+          <span class="no-print">Click or drag &amp; drop image here</span>
+        </div>
+        <input type="file" id="file-2" accept="image/*" style="display:none" onchange="handleFile(2, this.files[0])" />
+        <div class="img-actions no-print">
+          <button class="btn-small" onclick="triggerUpload(2)">Upload / Change</button>
+          <button class="btn-small" onclick="clearImage(2)">Remove</button>
+        </div>
+      </div>
+    </div>
+
+    <h2>5. Final Design Decision</h2>
+    <div class="box">
+      <strong>Chosen Location &amp; Reason:</strong>
+      <div id="final-decision" contenteditable="true" dir="auto" style="margin-top:6px; min-height:48px;" data-placeholder="Write 1-2 sentences explaining which location you chose and why (e.g., We chose Location 1 next to the window because it creates a reading corner, leaves a __ cm gap, and keeps the doorway clear)."></div>
+    </div>
+
+    <h2>6. Scale Verification Test (Role 7 &mdash; Optional, 7-Student Groups Only)</h2>
+    <div class="box">
+      <strong>Comparison of 1&times; Print Size vs. 2&times; Print Size:</strong>
+      <div id="role7-notes" contenteditable="true" dir="auto" style="margin-top:6px; min-height:42px;" data-placeholder="Record the observed chair size with the 2× marker print vs. the 1× marker print in the same location, and explain any remaining difference (or write N/A if 6-student group)."></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "webar_final_report_v1";
+
+    // Load saved text & images
+    function loadSaved() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        if (data.fields) {
+          for (const [id, val] of Object.entries(data.fields)) {
+            const el = document.getElementById(id);
+            if (el) el.innerText = val;
+          }
+        }
+        if (data.images) {
+          for (const [slot, src] of Object.entries(data.images)) {
+            if (src) renderImage(slot, src);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveAll() {
+      const fields = {};
+      document.querySelectorAll('[contenteditable="true"][id]').forEach(el => {
+        fields[el.id] = el.innerText;
+      });
+      const images = {};
+      [1, 2].forEach(slot => {
+        const img = document.querySelector(`#dz-${slot} img`);
+        if (img) images[slot] = img.src;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ fields, images }));
+    }
+
+    document.querySelectorAll('[contenteditable="true"][id]').forEach(el => {
+      el.addEventListener("input", saveAll);
+    });
+
+    function triggerUpload(slot) {
+      document.getElementById(`file-${slot}`).click();
+    }
+
+    function handleFile(slot, file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        renderImage(slot, e.target.result);
+        saveAll();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderImage(slot, src) {
+      const dz = document.getElementById(`dz-${slot}`);
+      dz.innerHTML = `<img src="${src}" alt="Location ${slot} Screenshot" />`;
+    }
+
+    function clearImage(slot) {
+      const dz = document.getElementById(`dz-${slot}`);
+      dz.innerHTML = `<span class="no-print">Click or drag &amp; drop image here</span>`;
+      document.getElementById(`file-${slot}`).value = "";
+      saveAll();
+    }
+
+    // Drag and drop support
+    [1, 2].forEach(slot => {
+      const dz = document.getElementById(`dz-${slot}`);
+      dz.addEventListener("dragover", e => {
+        e.preventDefault();
+        dz.classList.add("dragover");
+      });
+      dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+      dz.addEventListener("drop", e => {
+        e.preventDefault();
+        dz.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFile(slot, e.dataTransfer.files[0]);
+        }
+      });
+    });
+
+    function resetForm() {
+      if (!confirm("Clear all entered text and uploaded screenshots?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      document.querySelectorAll('[contenteditable="true"][id]').forEach(el => {
+        el.innerText = "";
+      });
+      document.getElementById("field-link").innerText = "https://peterfy1.github.io/";
+      clearImage(1);
+      clearImage(2);
+    }
+
+    loadSaved();
+  </script>
+</body>
+</html>
